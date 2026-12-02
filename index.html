@@ -7,7 +7,8 @@
 <meta name="description" content="Invitación a la boda de Jacqueline &amp; Adan · Sábado 13 de marzo de 2027 · Santiago Tepatlaxco">
 <meta property="og:title" content="Jacqueline &amp; Adan · Nuestra boda">
 <meta property="og:description" content="Sábado 13 de marzo de 2027 · Santiago Tepatlaxco. Toca para abrir tu invitación.">
-<meta property="og:image" content="assets/sello.png">
+<meta property="og:image" content="https://adan13g.github.io/boda-jacqueline-adan/assets/sello.png">
+<meta property="og:url" content="https://adan13g.github.io/boda-jacqueline-adan/">
 <meta name="theme-color" content="#f1ebe3">
 <link rel="icon" href="assets/sello.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,6 +114,13 @@ section{scroll-margin-top:16px}
 .btn:focus-visible{outline:2px solid var(--umber);outline-offset:3px}
 .rule{width:36px;height:1px;background:var(--taupe)}
 
+.countdown{padding:30px 18px 28px;margin-bottom:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.countdown h2{font-size:13px;color:var(--mid)}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:400px}
+.cd div{display:flex;flex-direction:column;gap:4px;padding:12px 0;border:1px solid var(--sand);background:#fff}
+.cd b{font-family:var(--display);font-weight:400;font-size:clamp(30px,9vw,40px);line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.cd span{font-family:var(--caps);font-size:9px;letter-spacing:.18em;color:var(--soft);text-transform:uppercase}
+.countdown .today{font-size:26px;font-style:italic;color:var(--umber)}
 .events{display:grid;gap:22px;margin-bottom:28px}
 .event{padding:36px 22px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .event .sketch{width:min(220px,74%);height:auto;margin-bottom:8px}
@@ -233,6 +241,17 @@ nav.bar .music.on{color:var(--wax)}
     </div>
   </section>
 
+  <section class="countdown paper reveal" aria-label="Cuenta regresiva">
+    <h2 class="caps">Faltan</h2>
+    <div class="cd" id="cd">
+      <div><b id="cd-d">0</b><span>Días</span></div>
+      <div><b id="cd-h">00</b><span>Horas</span></div>
+      <div><b id="cd-m">00</b><span>Minutos</span></div>
+      <div><b id="cd-s">00</b><span>Segundos</span></div>
+    </div>
+    <p class="today" id="cd-today" hidden>¡Hoy es el gran día!</p>
+  </section>
+
   <section class="events" id="lugar" aria-label="Dónde y cuándo">
     <div class="event paper reveal">
       <svg class="sketch" viewBox="0 0 240 150" aria-hidden="true">
@@ -265,7 +284,7 @@ nav.bar .music.on{color:var(--wax)}
       <p class="time">4:00 PM</p>
       <p class="place">Capilla Sta. María de Guadalupe</p>
       <p class="area">Barrio La Lomita, Santiago Tepatlaxco</p>
-      <a class="btn" href="https://maps.app.goo.gl/D5F3CxiyLh3GT6nR9" target="_blank" rel="noopener">Ver ubicación</a>
+      <a class="btn" href="https://maps.app.goo.gl/eoNaBVmqgvgFUwEbA" target="_blank" rel="noopener">Ver ubicación</a>
     </div>
     <div class="event paper reveal">
       <div class="mono" aria-hidden="true"></div>
@@ -392,6 +411,19 @@ nav.bar .music.on{color:var(--wax)}
     a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
     a.download = 'boda-jacqueline-adan.ics'; document.body.appendChild(a); a.click(); a.remove();
   });
+
+  /* ---------- Cuenta regresiva (13 de marzo de 2027, 4:00 pm hora del centro de México) ---------- */
+  var target = Date.parse('2027-03-13T16:00:00-06:00');
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var diff = target - Date.now();
+    if (diff <= 0) { document.getElementById('cd').hidden = true; document.getElementById('cd-today').hidden = false; return; }
+    var s = Math.floor(diff / 1000), d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600; var m = Math.floor(s / 60); s -= m * 60;
+    document.getElementById('cd-d').textContent = d; document.getElementById('cd-h').textContent = pad(h);
+    document.getElementById('cd-m').textContent = pad(m); document.getElementById('cd-s').textContent = pad(s);
+  }
+  tick(); setInterval(tick, 1000);
 
   /* ---------- Confirmación por WhatsApp ---------- */
   var form = document.getElementById('rsvp'), peopleWrap = document.getElementById('peopleWrap');
