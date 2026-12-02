@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Generador de enlaces · Jacqueline &amp; Adan</title>
+<link rel="icon" href="assets/sello.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Cinzel&display=swap">
+<style>
+:root{--linen:#f1ebe3;--paper:#fdfcf9;--ink:#3b302a;--mid:#5f554d;--soft:#8e857c;--sand:#dcd1c3;--wax:#5c3b1e;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--linen);color:var(--ink);font-family:"Cormorant Garamond",Garamond,serif;font-size:19px;padding:32px 16px 60px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:Cinzel,serif;font-weight:400;font-size:20px;letter-spacing:.2em;text-transform:uppercase;margin:0}
+.box{background:var(--paper);padding:22px;box-shadow:0 12px 30px -16px rgba(80,62,45,.35);display:flex;flex-direction:column;gap:12px}
+label{font-family:Cinzel,serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);display:flex;flex-direction:column;gap:6px}
+input,textarea{font:inherit;font-size:18px;border:1px solid var(--sand);padding:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:170px}
+p{margin:0;color:var(--mid)}
+.btn{font-family:Cinzel,serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:var(--wax);color:var(--paper);border:0;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--wax);box-shadow:inset 0 0 0 1px var(--wax)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--sand);vertical-align:top}
+th{font-family:Cinzel,serif;font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
+td.url{word-break:break-all;color:var(--soft);font-size:15px;min-width:220px}
+td.act{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--soft);font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Generador de enlaces</h1>
+  <p>Escribe una familia por renglón con su número de pases separados por coma. Cada enlace abre la invitación con el nombre y los pases de esa familia.</p>
+  <div class="box">
+    <label>Dirección de tu invitación
+      <input id="base" placeholder="https://tu-usuario.github.io/boda-jacqueline-adan/">
+    </label>
+    <label>Invitados (Familia, pases)
+      <textarea id="list">Familia Robirosa Escobar, 8
+Familia Torres Joaquín, 5</textarea>
+    </label>
+    <label>Mensaje para WhatsApp
+      <textarea id="msg" style="min-height:90px">¡Hola {familia}! Con mucho cariño te compartimos nuestra invitación de boda. Te esperamos el sábado 13 de marzo de 2027 💍
+{enlace}</textarea>
+    </label>
+  </div>
+  <div class="box">
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Familia</th><th>Pases</th><th>Enlace</th><th></th></tr></thead>
+        <tbody id="out"></tbody>
+      </table>
+    </div>
+    <button class="btn ghost" id="csv" type="button" style="align-self:flex-start">Copiar todo para Excel</button>
+  </div>
+</div>
+<script>
+(function(){
+  var base=document.getElementById('base'), list=document.getElementById('list'), msg=document.getElementById('msg'), out=document.getElementById('out');
+  function store(k,v){ try{ localStorage.setItem(k,v);}catch(e){} }
+  function load(k){ try{ return localStorage.getItem(k);}catch(e){ return null; } }
+  base.value = load('gen-base') || (location.protocol.indexOf('http')===0 ? location.href.replace(/generador\.html.*$/,'') : '');
+  if (load('gen-list')) list.value = load('gen-list');
+  if (load('gen-msg')) msg.value = load('gen-msg');
+  var rows=[];
+  function copy(text, btn){
+    var done=function(){ var t=btn.textContent; btn.textContent='Copiado'; setTimeout(function(){btn.textContent=t;},1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(function(){ prompt('Copia el texto:', text); });
+    else prompt('Copia el texto:', text);
+  }
+  function build(){
+    store('gen-base', base.value); store('gen-list', list.value); store('gen-msg', msg.value);
+    var b = base.value.trim() || 'https://tu-usuario.github.io/boda-jacqueline-adan/';
+    if (!/\/$/.test(b) && !/\.html$/.test(b)) b += '/';
+    rows = list.value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var m = l.match(/^(.*?)[,;\t]\s*(\d+)\s*$/);
+      var fam = (m ? m[1] : l).trim(), p = m ? parseInt(m[2],10) : 0;
+      var url = b + '?n=' + encodeURIComponent(fam).replace(/%20/g,'+') + (p ? '&p=' + p : '');
+      return {fam:fam, p:p, url:url};
+    });
+    out.textContent='';
+    if (!rows.length){ var tr=document.createElement('tr'); tr.innerHTML='<td colspan="4" class="empty">Agrega al menos una familia arriba.</td>'; out.appendChild(tr); return; }
+    rows.forEach(function(r){
+      var tr=document.createElement('tr');
+      var a=document.createElement('td'); a.textContent=r.fam;
+      var p=document.createElement('td'); p.textContent=r.p||'—';
+      var u=document.createElement('td'); u.className='url'; u.textContent=r.url;
+      var act=document.createElement('td'); act.className='act';
+      var c=document.createElement('button'); c.className='btn ghost'; c.type='button'; c.textContent='Copiar enlace';
+      c.onclick=function(){ copy(r.url,c); };
+      var w=document.createElement('a'); w.className='btn'; w.target='_blank'; w.rel='noopener'; w.textContent='WhatsApp';
+      w.href='https://wa.me/?text='+encodeURIComponent(msg.value.replace(/\{familia\}/g,r.fam).replace(/\{enlace\}/g,r.url));
+      act.appendChild(c); act.appendChild(w);
+      tr.appendChild(a); tr.appendChild(p); tr.appendChild(u); tr.appendChild(act); out.appendChild(tr);
+    });
+  }
+  [base,list,msg].forEach(function(el){ el.addEventListener('input', build); });
+  document.getElementById('csv').onclick=function(){
+    copy(['Familia\tPases\tEnlace'].concat(rows.map(function(r){ return r.fam+'\t'+(r.p||'')+'\t'+r.url; })).join('\n'), this);
+  };
+  build();
+})();
+</script>
+</body>
+</html>
